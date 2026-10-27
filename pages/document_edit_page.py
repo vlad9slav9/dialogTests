@@ -363,8 +363,10 @@ class DocumentEditPage(BasePage):
             classifier_name, users_values, fill_field=fill_field
         )
 
-    def assert_document_tab_visible(self, tab_name):
-        expect(self.page.get_by_role("tab").filter(has_text=tab_name)).to_be_visible()
+    def assert_document_tab_visible(self, tab_name, timeout: int = 10000):
+        expect(self.page.get_by_role("tab").filter(has_text=tab_name)).to_be_visible(
+            timeout=timeout
+        )
 
     def create_document(self, user_information, only_required_fields=False):
         if only_required_fields:
