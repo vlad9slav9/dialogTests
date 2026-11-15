@@ -1,5 +1,6 @@
 import datetime
 import random
+import re
 
 from mimesis import Generic
 from playwright.sync_api import Page, expect
@@ -59,6 +60,17 @@ class BasePage:
         )
         self.curators_and_other_departments = (
             self.department_curators + self.users_from_other_departments
+        )
+
+    def get_field_container(self, field_name: str):
+        pattern = re.compile(rf"^{re.escape(field_name)}[\s\*]*$")
+        return self.page.locator(
+            ".MuiFormControl-root, fieldset, .Document-TextArea, .PropsTextArea, .ViewSwitch"
+        ).filter(
+            has=self.page.locator(
+                "label, legend, .PropsTextArea-Title, .PropsDate-Title, .MuiFormControlLabel-label",
+                has_text=pattern,
+            )
         )
 
     def generate_date_offset_days(self, days=0, year=False):

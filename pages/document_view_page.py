@@ -1,5 +1,3 @@
-import re
-
 from playwright.sync_api import Page, expect
 
 from pages.base_page import BasePage
@@ -18,37 +16,14 @@ class DocumentViewPage(BasePage):
     def click_edit_button(self):
         self._edit_button.click()
 
-    def get_field_container(self, field_name: str):
-        pattern = re.compile(rf"^{re.escape(field_name)}[\s\*]*$")
-        return self.page.locator(
-            ".MuiFormControl-root, fieldset, .Document-TextArea, .PropsTextArea"
-        ).filter(
-            has=self.page.locator(
-                "label, legend, .PropsTextArea-Title, .PropsDate-Title"
-            ).filter(has_text=pattern)
-        )
-
     def assert_field_has_value(self, field_name, expected_value):
+        container = self.get_field_container(field_name)
+
         # 1. Чекбоксы / переключатели (ViewSwitch)
         if isinstance(expected_value, bool):
-            pattern = re.compile(rf"^{re.escape(field_name)}$")
-            switch_container = self.page.locator(
-                ".ViewSwitch, .MuiFormControlLabel-root"
-            ).filter(
-                has=self.page.locator(".MuiFormControlLabel-label, span").filter(
-                    has_text=pattern
-                )
-            )
-            if switch_container.count() > 0:
-                expect(switch_container).to_be_visible()
-                expected_text = "Да" if expected_value else "Нет"
-                expect(switch_container.locator(".ViewSwitch-Switch")).to_have_text(
-                    expected_text
-                )
-            return
-
-        container = self.get_field_container(field_name)
-        if container.count() == 0:
+            expect(container).to_be_visible()
+            expected_text = "Да" if expected_value else "Нет"
+            expect(container.locator(".ViewSwitch-Switch")).to_have_text(expected_text)
             return
 
         locator = container.locator(

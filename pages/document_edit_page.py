@@ -1,5 +1,4 @@
 import random
-import re
 from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
@@ -403,16 +402,6 @@ class DocumentEditPage(BasePage):
                 self.clear_field_by_label(field_label)
         self._short_description.clear()
         self._content_editor.clear()
-
-    def get_field_container(self, field_name: str):
-        pattern = re.compile(rf"^{re.escape(field_name)}[\s\*]*$")
-        return self.page.locator(
-            ".MuiFormControl-root, fieldset, .Document-TextArea, .PropsTextArea"
-        ).filter(
-            has=self.page.locator(
-                "label, legend, .MuiFormControlLabel-label", has_text=pattern
-            )
-        )
 
     # Заполнение текстовых полей, дат, чисел и многострочных Textarea
     def fill_field_by_label(self, field_label, value):
