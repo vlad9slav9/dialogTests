@@ -269,7 +269,9 @@ class DocumentEditPage(BasePage):
                             f"Неподдерживаемый тип свойства: {frontend_input}"
                         )
 
-                    self.fill_field_by_label(field_label, value)
+                    self.fill_field_by_label(
+                        field_label, value, frontend_input=frontend_input
+                    )
                     self.assert_field_has_value_by_label(field_label, value)
                     filled_fields[field_label] = value
 
@@ -404,13 +406,15 @@ class DocumentEditPage(BasePage):
         self._content_editor.clear()
 
     # Заполнение текстовых полей, дат, чисел и многострочных Textarea
-    def fill_field_by_label(self, field_label, value):
+    def fill_field_by_label(self, field_label, value, frontend_input=None):
         container = self.get_field_container(field_label)
         field_input = container.locator(
             "input:not([type='hidden']), textarea:visible"
         ).first
         field_input.click()
         field_input.press_sequentially(str(value))
+        if frontend_input == "text_area":
+            self.page.wait_for_timeout(200)
         return value
 
     # Очистка любого поля по названию
