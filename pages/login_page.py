@@ -1,7 +1,6 @@
-import os
-
 from playwright.sync_api import Page, expect
 
+from config.settings import settings
 from pages.base_page import BasePage
 from pages.components.layout_component import LayoutComponent
 
@@ -36,10 +35,10 @@ class LoginPage(BasePage):
         self.click_login()
 
     def get_responsible_username(self):
-        return os.getenv("RESPONSIBLE_USERNAME")
+        return settings.responsible_username
 
     def get_responsible_password(self):
-        return os.getenv("RESPONSIBLE_PASSWORD")
+        return settings.responsible_password
 
     def get_fake_username(self):
         return "fake_Username_123"

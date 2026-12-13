@@ -1,6 +1,28 @@
 import pytest
 
+from data.constants import (
+    DOC_TYPE_INCOMING,
+    DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE,
+    DOC_TYPE_OUTGOING,
+    DOC_TYPE_OUTGOING_MEDO,
+    GROUP_FROM_PROFILE,
+    GROUP_MY_ORGANIZATION_USERS,
+    NOTIFICATION_DOCUMENT_CREATED,
+    NOTIFICATION_FIELDS_NOT_FILLED,
+)
+from data.users import (
+    CROSS_DEPARTMENT_USERS,
+    CURATORS_AND_OTHER_DEPARTMENTS,
+    DEPARTMENT_CURATORS,
+    DEPARTMENT_USERS,
+    GROUP_WITH_ORGANIZATIONS_FROM_PROFILE,
+    USERS_FROM_OTHER_DEPARTMENTS,
+    USERS_WITH_MKU,
+    USERS_WITH_MKU_AND_CURATORS,
+    USERS_WITHOUT_CURATORS,
+)
 from pages.components.layout_component import LayoutComponent
+from utils.helpers import extract_user_parts
 
 
 def test_open_document_creation_window(responsible_user: LayoutComponent):
@@ -25,18 +47,18 @@ def test_search_document_type_in_document_creation_window(
 ):
     responsible_user.click_quick_doc_create_button()
     responsible_user.click_doc_type_select_field()
-    responsible_user.assert_dropdown_list_contain_options("Исходящий (Автотест)")
-    responsible_user.assert_dropdown_list_contain_options("Исходящий МЭДО (Автотест)")
-    responsible_user.assert_dropdown_list_contain_options("Входящий (Автотест)")
+    responsible_user.assert_dropdown_list_contain_options(DOC_TYPE_OUTGOING)
+    responsible_user.assert_dropdown_list_contain_options(DOC_TYPE_OUTGOING_MEDO)
+    responsible_user.assert_dropdown_list_contain_options(DOC_TYPE_INCOMING)
     responsible_user.assert_dropdown_list_contain_options(
-        "Внутренний. Без Шаблона Печати (Автотест)"
+        DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE
     )
     responsible_user.fill_doc_type_search_field("исходящий")
-    responsible_user.assert_dropdown_list_contain_options("Исходящий (Автотест)")
-    responsible_user.assert_dropdown_list_contain_options("Исходящий МЭДО (Автотест)")
-    responsible_user.assert_dropdown_list_not_contain_options("Входящий (Автотест)")
+    responsible_user.assert_dropdown_list_contain_options(DOC_TYPE_OUTGOING)
+    responsible_user.assert_dropdown_list_contain_options(DOC_TYPE_OUTGOING_MEDO)
+    responsible_user.assert_dropdown_list_not_contain_options(DOC_TYPE_INCOMING)
     responsible_user.assert_dropdown_list_not_contain_options(
-        "Внутренний. Без Шаблона Печати (Автотест)"
+        DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE
     )
 
 
@@ -52,17 +74,17 @@ def test_reselect_document_type_in_document_creation_window(
 ):
     responsible_user.click_quick_doc_create_button()
     responsible_user.click_doc_type_select_button()
-    responsible_user.select_doc_type("Исходящий (Автотест)")
-    responsible_user.assert_doc_option_selected("Исходящий (Автотест)")
+    responsible_user.select_doc_type(DOC_TYPE_OUTGOING)
+    responsible_user.assert_doc_option_selected(DOC_TYPE_OUTGOING)
     responsible_user.click_doc_type_select_field()
-    responsible_user.assert_dropdown_list_not_contain_options("Исходящий (Автотест)")
-    responsible_user.assert_dropdown_list_contain_options("Входящий (Автотест)")
-    responsible_user.assert_dropdown_list_contain_options("Исходящий МЭДО (Автотест)")
+    responsible_user.assert_dropdown_list_not_contain_options(DOC_TYPE_OUTGOING)
+    responsible_user.assert_dropdown_list_contain_options(DOC_TYPE_INCOMING)
+    responsible_user.assert_dropdown_list_contain_options(DOC_TYPE_OUTGOING_MEDO)
     responsible_user.assert_dropdown_list_contain_options(
-        "Внутренний. Без Шаблона Печати (Автотест)"
+        DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE
     )
-    responsible_user.select_doc_type("Входящий (Автотест)")
-    responsible_user.assert_doc_option_selected("Входящий (Автотест)")
+    responsible_user.select_doc_type(DOC_TYPE_INCOMING)
+    responsible_user.assert_doc_option_selected(DOC_TYPE_INCOMING)
 
 
 def test_create_document_button_disabled_after_clearing_field(
@@ -72,8 +94,8 @@ def test_create_document_button_disabled_after_clearing_field(
     responsible_user.assert_doc_type_search_field_is_empty()
     responsible_user.assert_create_doc_button_disabled()
     responsible_user.click_doc_type_select_field()
-    responsible_user.select_doc_type("Входящий (Автотест)")
-    responsible_user.assert_doc_option_selected("Входящий (Автотест)")
+    responsible_user.select_doc_type(DOC_TYPE_INCOMING)
+    responsible_user.assert_doc_option_selected(DOC_TYPE_INCOMING)
     responsible_user.assert_create_doc_button_enabled()
     responsible_user.click_doc_type_search_field_clear_button()
     responsible_user.assert_doc_type_search_field_is_empty()
@@ -82,13 +104,13 @@ def test_create_document_button_disabled_after_clearing_field(
 
 def test_autofill_default_fields(responsible_user: LayoutComponent):
     user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
-    doc_edit_page.assert_document_creation_tab_visible("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.assert_document_creation_tab_visible(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_default_fields_are_filled(user_information)
 
 
 def test_change_print_template(responsible_user: LayoutComponent):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_field_is_filled(
         "Шаблон (для печати) *", "Первый автотестовый шаблон"
     )
@@ -99,7 +121,7 @@ def test_change_print_template(responsible_user: LayoutComponent):
 def test_search_nonexistent_print_template(
     responsible_user: LayoutComponent,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_field_is_filled(
         "Шаблон (для печати) *", "Первый автотестовый шаблон"
     )
@@ -112,7 +134,7 @@ def test_search_nonexistent_print_template(
 
 def test_check_empty_print_template(responsible_user: LayoutComponent):
     doc_edit_page = responsible_user.open_doc_edit_page(
-        "Внутренний. Без Шаблона Печати (Автотест)"
+        DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE
     )
     doc_edit_page.assert_field_is_empty_by_name("Шаблон (для печати)")
     doc_edit_page.click_classifier("Шаблон (для печати)")
@@ -122,7 +144,7 @@ def test_check_empty_print_template(responsible_user: LayoutComponent):
 def test_fill_content_editor_via_content_template(
     responsible_user: LayoutComponent,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_content_editor_is_empty()
     doc_edit_page.select_content_template("Первый шаблон для Исходящего документа")
     doc_edit_page.assert_content_editor_has_text(
@@ -136,7 +158,7 @@ def test_fill_content_editor_via_content_template(
 
 
 def test_select_empty_content_template(responsible_user: LayoutComponent):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.select_content_template("Без шаблона")
     doc_edit_page.assert_content_editor_is_empty()
 
@@ -153,7 +175,7 @@ def test_select_empty_content_template(responsible_user: LayoutComponent):
     ],
 )
 def test_search_option_in_classifier(responsible_user: LayoutComponent, field_name):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.enter_text_in_the_classifier(field_name, "тест значение")
     doc_edit_page.assert_dropdown_list_contain_text("тест значение")
     doc_edit_page.assert_dropdown_list_not_contain_text("негативная проверка")
@@ -162,13 +184,11 @@ def test_search_option_in_classifier(responsible_user: LayoutComponent, field_na
 def test_fill_organization_classifier_via_group(
     responsible_user: LayoutComponent,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
-    doc_edit_page.fill_classifier_group(
-        "Выберите группу", "Автотестовая группа из профиля"
-    )
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.fill_classifier_group("Выберите группу", GROUP_FROM_PROFILE)
     doc_edit_page.assert_field_is_filled(
         "target_department_after_sign",
-        doc_edit_page.group_with_organizations_from_profile,
+        GROUP_WITH_ORGANIZATIONS_FROM_PROFILE,
         is_multiform=True,
     )
     doc_edit_page.clear_group_field_by_id("target_department_after_sign")
@@ -176,13 +196,13 @@ def test_fill_organization_classifier_via_group(
 
 
 def test_fill_user_classifier_via_grop(responsible_user: LayoutComponent):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.fill_classifier_group(
-        "Добавить из группы", "Пользователи моей организации"
+        "Добавить из группы", GROUP_MY_ORGANIZATION_USERS
     )
     doc_edit_page.assert_field_is_filled(
         "send_forward_after_signature",
-        doc_edit_page.department_users,
+        DEPARTMENT_USERS,
         is_multiform=True,
     )
     doc_edit_page.clear_group_field_by_id("send_forward_after_signature")
@@ -196,66 +216,56 @@ def test_fill_user_classifier_via_grop(responsible_user: LayoutComponent):
 def test_autofill_position_classifier(
     responsible_user: LayoutComponent, main_field, second_field
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
-    doc_edit_page.fill_classifier_by_id(main_field, doc_edit_page.department_users[0])
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.fill_classifier_by_id(main_field, DEPARTMENT_USERS[0])
     doc_edit_page.assert_field_is_filled(
         second_field,
-        doc_edit_page.extract_user_parts(
-            doc_edit_page.department_users[0], parts="position"
-        ),
+        extract_user_parts(DEPARTMENT_USERS[0], parts="position"),
     )
     doc_edit_page.clear_classifier_by_id(main_field)
     doc_edit_page.assert_field_is_empty_by_id(main_field)
     doc_edit_page.assert_field_is_empty_by_id(second_field)
-    doc_edit_page.fill_classifier_by_id(main_field, doc_edit_page.department_users[1])
+    doc_edit_page.fill_classifier_by_id(main_field, DEPARTMENT_USERS[1])
     doc_edit_page.assert_field_is_filled(
         second_field,
-        doc_edit_page.extract_user_parts(
-            doc_edit_page.department_users[1], parts="position"
-        ),
+        extract_user_parts(DEPARTMENT_USERS[1], parts="position"),
     )
 
 
 def test_search_user_in_creation_document_fields(
     responsible_user: LayoutComponent,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.clear_multivalues_field("От кого")
-    doc_edit_page.assert_picker_contain_users(
-        "От кого", doc_edit_page.cross_department_users
+    doc_edit_page.assert_picker_contain_users("От кого", CROSS_DEPARTMENT_USERS)
+    doc_edit_page.assert_picker_contain_users("Кому", CROSS_DEPARTMENT_USERS)
+    doc_edit_page.assert_picker_contain_users("Подпись", USERS_WITH_MKU_AND_CURATORS)
+    doc_edit_page.assert_picker_not_contain_users(
+        "Подпись", USERS_FROM_OTHER_DEPARTMENTS
     )
     doc_edit_page.assert_picker_contain_users(
-        "Кому", doc_edit_page.cross_department_users
-    )
-    doc_edit_page.assert_picker_contain_users(
-        "Подпись", doc_edit_page.users_with_mku_and_curators
+        "Имя согласователя", USERS_WITH_MKU_AND_CURATORS
     )
     doc_edit_page.assert_picker_not_contain_users(
-        "Подпись", doc_edit_page.users_from_other_departments
+        "Имя согласователя", USERS_FROM_OTHER_DEPARTMENTS
     )
     doc_edit_page.assert_picker_contain_users(
-        "Имя согласователя", doc_edit_page.users_with_mku_and_curators
+        "Ответственный исполнитель", CROSS_DEPARTMENT_USERS
+    )
+    doc_edit_page.assert_picker_contain_users(
+        "Получатели после подписания", USERS_WITH_MKU_AND_CURATORS
     )
     doc_edit_page.assert_picker_not_contain_users(
-        "Имя согласователя", doc_edit_page.users_from_other_departments
-    )
-    doc_edit_page.assert_picker_contain_users(
-        "Ответственный исполнитель", doc_edit_page.cross_department_users
-    )
-    doc_edit_page.assert_picker_contain_users(
-        "Получатели после подписания", doc_edit_page.users_with_mku_and_curators
-    )
-    doc_edit_page.assert_picker_not_contain_users(
-        "Получатели после подписания", doc_edit_page.users_from_other_departments
+        "Получатели после подписания", USERS_FROM_OTHER_DEPARTMENTS
     )
     doc_edit_page.assert_picker_contain_users(
         "Пользователи своей орги",
-        doc_edit_page.users_with_mku_and_curators,
+        USERS_WITH_MKU_AND_CURATORS,
         fill_field=False,
     )
     doc_edit_page.assert_picker_not_contain_users(
         "Пользователи своей орги",
-        doc_edit_page.users_from_other_departments,
+        USERS_FROM_OTHER_DEPARTMENTS,
         fill_field=False,
     )
 
@@ -263,47 +273,43 @@ def test_search_user_in_creation_document_fields(
 def test_search_user_in_creation_document_medo_fields(
     responsible_user: LayoutComponent,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий МЭДО (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING_MEDO)
     doc_edit_page.clear_multivalues_field("От кого")
+    doc_edit_page.assert_picker_contain_users("От кого", USERS_WITHOUT_CURATORS)
+    doc_edit_page.assert_picker_not_contain_users("От кого", DEPARTMENT_CURATORS)
     doc_edit_page.assert_picker_contain_users(
-        "От кого", doc_edit_page.users_without_curators
-    )
-    doc_edit_page.assert_picker_not_contain_users(
-        "От кого", doc_edit_page.department_curators
-    )
-    doc_edit_page.assert_picker_contain_users(
-        "Кому", doc_edit_page.cross_department_users, fill_field=False
+        "Кому", CROSS_DEPARTMENT_USERS, fill_field=False
     )
     doc_edit_page.assert_picker_contain_users(
-        "Подпись", doc_edit_page.cross_department_users, fill_field=False
+        "Подпись", CROSS_DEPARTMENT_USERS, fill_field=False
     )
     doc_edit_page.assert_picker_contain_users(
-        "Имя согласователя", doc_edit_page.cross_department_users, fill_field=False
+        "Имя согласователя", CROSS_DEPARTMENT_USERS, fill_field=False
     )
     doc_edit_page.assert_picker_contain_users(
         "Ответственный исполнитель",
-        doc_edit_page.cross_department_users,
+        CROSS_DEPARTMENT_USERS,
         fill_field=False,
     )
     doc_edit_page.assert_picker_contain_users(
-        "Получатели после подписания", doc_edit_page.users_with_mku
+        "Получатели после подписания", USERS_WITH_MKU
     )
     doc_edit_page.assert_picker_not_contain_users(
-        "Получатели после подписания", doc_edit_page.curators_and_other_departments
+        "Получатели после подписания", CURATORS_AND_OTHER_DEPARTMENTS
     )
     doc_edit_page.assert_picker_contain_users(
-        "Пользователи своей орги", doc_edit_page.users_with_mku_and_curators
+        "Пользователи своей орги", USERS_WITH_MKU_AND_CURATORS
     )
     doc_edit_page.assert_picker_not_contain_users(
-        "Пользователи своей орги", doc_edit_page.users_from_other_departments
+        "Пользователи своей орги", USERS_FROM_OTHER_DEPARTMENTS
     )
 
 
 def test_create_document_with_all_fields(responsible_user: LayoutComponent):
     user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_view_page, fields_values = doc_edit_page.create_document(user_information)
-    doc_edit_page.assert_snackbar_displayed("Документ создан")
+    doc_edit_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
     doc_view_page.assert_fields_have_values(fields_values)
     doc_view_page.assert_system_fields_have_values(user_information)
 
@@ -312,11 +318,11 @@ def test_create_document_with_only_required_fields(
     responsible_user: LayoutComponent,
 ):
     user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_view_page, fields_values = doc_edit_page.create_document(
         user_information, only_required_fields=True
     )
-    doc_edit_page.assert_snackbar_displayed("Документ создан")
+    doc_edit_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
     doc_view_page.assert_fields_have_values(fields_values)
     doc_view_page.assert_system_fields_have_values(user_information)
 
@@ -332,12 +338,12 @@ def test_create_document_with_only_required_fields(
 )
 def test_create_document(responsible_user: LayoutComponent, save_action):
     doc_edit_page = responsible_user.open_doc_edit_page(
-        "Внутренний. Без Шаблона Печати (Автотест)"
+        DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE
     )
     doc_edit_page.fill_short_description()
     getattr(doc_edit_page, save_action)()
     doc_edit_page.assert_document_tab_visible("Редактирование документа №")
-    doc_edit_page.assert_snackbar_displayed("Документ создан")
+    doc_edit_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
 
 
 @pytest.mark.parametrize(
@@ -352,12 +358,12 @@ def test_create_document(responsible_user: LayoutComponent, save_action):
 def test_save_document_without_filling_required_fields(
     responsible_user: LayoutComponent, save_action
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.clear_property("Срок исполнения *")
     doc_edit_page.clear_property("Дата документа *")
     doc_edit_page.clear_print_template()
     getattr(doc_edit_page, save_action)()
-    doc_edit_page.assert_document_creation_tab_visible("Исходящий (Автотест)")
+    doc_edit_page.assert_document_creation_tab_visible(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_required_field_error_displayed(
         "Срок исполнения должен быть датой"
     )
@@ -379,22 +385,17 @@ def test_save_document_without_filling_required_fields(
     doc_edit_page.assert_required_field_error_displayed(
         'Значение поля "Шаблон (для печати)" не может быть пустым.'
     )
-    doc_edit_page.assert_snackbar_displayed("Не все поля заполнены корректно.")
+    doc_edit_page.assert_snackbar_displayed(NOTIFICATION_FIELDS_NOT_FILLED)
 
 
+# НЕ ДОДЕЛАН. ЗАПУСТИТЬ ТЕСТ!!!!!!!!!!!!!!!!!!!! (Скорее всего изменить create_document)
 def test_edit_document(responsible_user: LayoutComponent):
     user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page("Исходящий (Автотест)")
+    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_view_page, fields_values = doc_edit_page.create_document(user_information)
+    doc_view_page.assert_fields_have_values(fields_values)
     doc_view_page.click_edit_button()
     doc_edit_page.assert_document_tab_visible("Редактирование документа  № АвтоИсход")
     doc_edit_page.clear_editable_fields()
-    doc_edit_page.fill_empty_fields()
-
-
-def test_retest(responsible_user: LayoutComponent):
-    user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page(
-        "Исходящий (Автотест)", user_information
-    )
-    doc_edit_page.create_document()
+    doc_view_page, fields_values = doc_edit_page.create_document(user_information)
+    doc_view_page.assert_fields_have_values(fields_values)

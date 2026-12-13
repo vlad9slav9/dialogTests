@@ -7,6 +7,11 @@ from playwright.sync_api import Page, expect
 
 from pages.base_page import BasePage
 from pages.document_view_page import DocumentViewPage
+from utils.helpers import (
+    generate_date_offset_days,
+    generate_random_input,
+    get_shortened_name,
+)
 
 generic_ru = Generic("ru")
 
@@ -70,16 +75,16 @@ class DocumentEditPage(BasePage):
             ".MuiPickersCalendarHeader-switchHeader button"
         ).nth(1)
 
-        self.classifiers_ids = [
-            "office_class_view_docs",
-            "whom",
-            "target_department",
-            "responsible_performer",
-            "users_my_org_test",
-            "office_class_topics",
-            "office_class_corrs",
-            "print_font_size_pt",
-        ]
+        # self.classifiers_ids = [
+        #     "office_class_view_docs",
+        #     "whom",
+        #     "target_department",
+        #     "responsible_performer",
+        #     "users_my_org_test",
+        #     "office_class_topics",
+        #     "office_class_corrs",
+        #     "print_font_size_pt",
+        # ]
 
     def select_option(self, value=None):
         options_locator = self.page.get_by_role("option")
@@ -111,14 +116,14 @@ class DocumentEditPage(BasePage):
         if input_date:
             date_property_locator.press_sequentially(input_date)
         else:
-            input_date = self.generate_date_offset_days(0)
+            input_date = generate_date_offset_days(0)
             date_property_locator.press_sequentially(input_date)
 
         return input_date
 
     def change_date_in_property(self, prop_name, date_offset):
         self.clear_property(prop_name)
-        new_date = self.generate_date_offset_days(date_offset)
+        new_date = generate_date_offset_days(date_offset)
         self.fill_date_property(prop_name, new_date)
         self.assert_property_has_value(prop_name, new_date)
 
@@ -252,18 +257,18 @@ class DocumentEditPage(BasePage):
                     )
                     expected_value = selected_value
                     if frontend_input == "signature":
-                        expected_value = self.get_shortened_name(selected_value)
+                        expected_value = get_shortened_name(selected_value)
 
                     self.assert_field_has_value_by_label(field_label, expected_value)
                     filled_fields[field_label] = selected_value
 
                 elif frontend_input in TARGET_PROPERTY_INPUTS:
                     if frontend_input in ["date", "date_empty"]:
-                        value = self.generate_date_offset_days(0)
+                        value = generate_date_offset_days(0)
                     elif frontend_input == "dateYear":
-                        value = self.generate_date_offset_days(0, year=True)
+                        value = generate_date_offset_days(0, year=True)
                     elif frontend_input in ["text", "text_area"]:
-                        value = self.generate_random_input()
+                        value = generate_random_input()
                     else:
                         raise ValueError(
                             f"Неподдерживаемый тип свойства: {frontend_input}"
@@ -307,16 +312,16 @@ class DocumentEditPage(BasePage):
         expect(locator).to_be_visible()
 
     def assert_default_fields_are_filled(self, user_information, return_values=False):
-        end_date = self.generate_date_offset_days(14)
+        end_date = generate_date_offset_days(14)
         self.assert_field_has_value_by_label("Срок исполнения", end_date)
         # expect(self._end_date_field).to_have_value(end_date)
 
-        current_date = self.generate_date_offset_days()
+        current_date = generate_date_offset_days()
         self.assert_field_has_value_by_label("Дата документа", current_date)
 
         self.assert_field_has_value_by_label("Дата от", current_date)
 
-        current_year = self.generate_date_offset_days(0, year=True)
+        current_year = generate_date_offset_days(0, year=True)
         self.assert_field_has_value_by_label("Год", current_year)
 
         self.assert_field_has_value_by_label("От кого", user_information)
@@ -502,3 +507,73 @@ class DocumentEditPage(BasePage):
         # Для обычных input и textarea
         target = container.locator("input:not([type='hidden']), textarea:visible").first
         expect(target).to_have_value(str(expected_value))
+
+    # --- Работа с полями по id ---
+    def _get_field_container_by_id(self, field_id: str):
+        """Вернуть контейнер поля по его id."""
+        return self.page.locator(f"#{field_id}")
+
+    def _resolve_field_container(self, field_name: str):
+        """Найти контейнер по названию (label), иначе — по id."""
+        by_label = self.get_field_container(field_name)
+        if by_label.count() > 0:
+            return by_label
+        return self._get_field_container_by_id(field_name)
+
+    def fill_classifier_by_id(self, field_id: str, value: str):
+        """Заполнить классификатор по id, выбрав значение ``value``."""
+        container = self._get_field_container_by_id(field_id)
+        input_locator = container.locator("input:not([type='hidden'])").first
+        input_locator.click(force=True)
+        input_locator.press_sequentially(value[:3])
+        return self.select_option(value)
+
+    def assert_field_is_empty_by_id(self, field_id: str):
+        """Проверить, что поле с заданным id пустое."""
+        container = self._get_field_container_by_id(field_id)
+        if container.locator(".MuiChip-root, .MuiAutocomplete-tag").count() > 0:
+            raise AssertionError(f"Поле #{field_id} содержит выбранные значения")
+        input_elem = container.locator("input:not([type='hidden']), textarea").first
+        if input_elem.count() > 0:
+            assert input_elem.input_value().strip() == "", f"Поле #{field_id} не пустое"
+
+    def assert_group_and_field_is_empty(self, field_id: str):
+        """Проверить, что группа и поле с заданным id пустые."""
+        self.assert_field_is_empty_by_id(field_id)
+
+    def assert_field_is_filled(
+        self, field_name: str, expected_value, is_multiform: bool = False
+    ):
+        """Проверить заполнение поля (по названию или id).
+
+        :param field_name: название поля (label) либо его id.
+        :param expected_value: ожидаемое значение (строка или список).
+        :param is_multiform: ``True`` — поле содержит несколько значений (чипы).
+        """
+        container = self._resolve_field_container(field_name)
+        if is_multiform:
+            expect(container.locator(".MuiChip-label")).to_have_text(expected_value)
+            return
+        target = container.locator("input:not([type='hidden']), textarea:visible").first
+        expect(target).to_have_value(str(expected_value))
+
+    def assert_field_is_empty_by_name(self, field_name: str):
+        """Проверить, что поле с заданным названием пустое."""
+        assert self.assert_field_is_empty(field_name), f"Поле '{field_name}' не пустое"
+
+    def clear_property(self, prop_name: str):
+        """Очистить свойство (input/textarea) по названию."""
+        container = self.get_field_container(prop_name)
+        field_input = container.locator(
+            "input:not([type='hidden']), textarea:visible"
+        ).first
+        field_input.click()
+        field_input.press("Control+A")
+        field_input.press("Backspace")
+
+    def clear_multivalues_field(self, field_label: str):
+        """Очистить мультизначное поле (все чипы) по названию."""
+        container = self.get_field_container(field_label)
+        delete_icons = container.locator(".MuiChip-deleteIcon")
+        for icon in delete_icons.all()[::-1]:
+            icon.click()

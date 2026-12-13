@@ -1,12 +1,7 @@
-import os
-
 import pytest
-from dotenv import load_dotenv
 
-from pages.document_view_page import DocumentViewPage
+from config.settings import settings
 from pages.login_page import LoginPage
-
-load_dotenv()
 
 
 def pytest_addoption(parser):
@@ -25,7 +20,7 @@ def pytest_addoption(parser):
 
 @pytest.fixture(scope="session")
 def base_url():
-    return os.getenv("BASE_URL")
+    return settings.base_url
 
 
 @pytest.fixture(scope="session")
@@ -33,26 +28,25 @@ def browser(playwright, request):
     browser_name = request.config.getoption("browser_name")
     headless = request.config.getoption("headless")
 
-    if browser_name == "gost":
-        browser_path = os.getenv("BROWSER_PATH_GOST")
-    elif browser_name == "yandex":
-        browser_path = os.getenv("BROWSER_PATH_YANDEX")
-    else:
-        browser_path = None
+    browser_path = settings.browser_path(browser_name)
 
     if browser_path:
         browser = playwright.chromium.launch(
-            executable_path=browser_path,
-            headless=headless,
-            args=["--ignore-certificate-errors"],
+            executable_path=browser_path, headless=headless
         )
     else:
-        browser = playwright.chromium.launch(
-            headless=headless, args=["--ignore-certificate-errors"]
-        )
+        browser = playwright.chromium.launch(headless=headless)
 
     yield browser
     browser.close()
+
+
+@pytest.fixture(scope="session")
+def browser_context_args(browser_context_args):
+    return {
+        **browser_context_args,
+        "ignore_https_errors": True,
+    }
 
 
 @pytest.fixture(scope="function")
@@ -68,6 +62,6 @@ def responsible_user(login_page):
     yield responsible_user
 
 
-@pytest.fixture(scope="function")
-def view(page):
-    return DocumentViewPage(page)
+# @pytest.fixture(scope="function")
+# def view(page):
+#     return DocumentViewPage(page)

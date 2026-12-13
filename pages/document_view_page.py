@@ -1,6 +1,7 @@
 from playwright.sync_api import Page, expect
 
 from pages.base_page import BasePage
+from utils.helpers import generate_date_offset_days, get_shortened_name
 
 
 class DocumentViewPage(BasePage):
@@ -34,7 +35,7 @@ class DocumentViewPage(BasePage):
 
         if tag_name in ["input", "textarea"]:
             if isinstance(expected_value, str) and " | " in expected_value:
-                short_name = self.get_shortened_name(expected_value)
+                short_name = get_shortened_name(expected_value)
                 actual_val = current_locator.input_value()
                 if actual_val == short_name:
                     expect(current_locator).to_have_value(short_name)
@@ -51,7 +52,7 @@ class DocumentViewPage(BasePage):
                     val_without_position = value.rsplit(" | ", 1)[0]
                     filter_locator = locator.filter(has_text=val_without_position)
                     if filter_locator.count() == 0:
-                        short_name = self.get_shortened_name(value, all_initials=True)
+                        short_name = get_shortened_name(value, all_initials=True)
                         filter_locator = locator.filter(has_text=short_name)
                     expect(filter_locator).to_be_visible()
                 else:
@@ -72,7 +73,7 @@ class DocumentViewPage(BasePage):
                 self.assert_field_has_value(field_name, expected_value)
 
     def assert_system_fields_have_values(self, user_information):
-        current_date = self.generate_date_offset_days()
+        current_date = generate_date_offset_days()
         self.assert_field_has_value("Дата создания в системе", current_date)
 
         document_author = user_information.split(" | ", 1)[0]

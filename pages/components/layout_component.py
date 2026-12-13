@@ -35,6 +35,11 @@ class LayoutComponent:
             "button", name="Справочные материалы"
         )
 
+        # Ссылки соц. сетей
+        self._krtech_logo_link = self.page.locator(".SocialComponent-KrtechLogo a")
+        self._telegram_button_link = self.page.locator(".SocialComponent-Telegram a")
+        self._vkontakte_button_link = self.page.locator(".SocialComponent-Vkontakte a")
+
         # Модальное окно быстрого создания документа
         self._quick_doc_create_button = self.page.locator(
             ".DocumentCreateModal > .MuiButtonBase-root"
@@ -82,6 +87,31 @@ class LayoutComponent:
         user_organization = self.get_user_data("Организация")
         user_position = self.get_user_data("Должность")
         return f"{user_fio} | {user_organization} | {user_position}"
+
+    # Действия с футером (соц. ссылки)
+    def click_and_open_new_tab(self, button_link):
+        context = self.page.context
+        with context.expect_page() as new_page_info:
+            button_link.click()
+        return new_page_info.value
+
+    def click_krtech_logo(self):
+        return self.click_and_open_new_tab(self._krtech_logo_link)
+
+    def click_telegram_button(self):
+        return self.click_and_open_new_tab(self._telegram_button_link)
+
+    def click_vkontakte_button(self):
+        return self.click_and_open_new_tab(self._vkontakte_button_link)
+
+    def assert_krtech_website_opened(self, new_page):
+        expect(new_page).to_have_url("https://krtech.ru/")
+
+    def assert_telegram_website_opened(self, new_page):
+        expect(new_page).to_have_url("https://t.me/krtech")
+
+    def assert_vkontakte_website_opened(self, new_page):
+        expect(new_page).to_have_url("https://vk.ru/krtech_crimea")
 
     # Действия с сайдбаром и меню
     def click_hide_sidebar_button(self):

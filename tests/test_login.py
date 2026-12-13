@@ -35,15 +35,15 @@ def test_login_button_disabled_without_password(login_page: LoginPage):
 
 
 def test_click_krtech_logo_from_login_page(login_page: LoginPage):
-    krtech_page = login_page.click_krtech_logo()
-    login_page.assert_krtech_website_opened(krtech_page)
+    krtech_page = login_page.header.click_krtech_logo()
+    login_page.header.assert_krtech_website_opened(krtech_page)
 
 
 def test_click_telegram_button_from_login_page(login_page: LoginPage):
-    telegram_page = login_page.click_telegram_button()
-    login_page.assert_telegram_website_opened(telegram_page)
+    telegram_page = login_page.header.click_telegram_button()
+    login_page.header.assert_telegram_website_opened(telegram_page)
 
 
 def test_click_vkontakte_button_from_login_page(login_page: LoginPage):
-    vkontakte_page = login_page.click_vkontakte_button()
-    login_page.assert_vkontakte_website_opened(vkontakte_page)
+    vkontakte_page = login_page.header.click_vkontakte_button()
+    login_page.header.assert_vkontakte_website_opened(vkontakte_page)
