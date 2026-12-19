@@ -22,6 +22,7 @@ from data.users import (
     USERS_WITHOUT_CURATORS,
 )
 from pages.components.layout_component import LayoutComponent
+from pages.document_edit_page import DocumentEditPage
 from utils.helpers import extract_user_parts
 
 
@@ -102,15 +103,17 @@ def test_create_document_button_disabled_after_clearing_field(
     responsible_user.assert_create_doc_button_disabled()
 
 
-def test_autofill_default_fields(responsible_user: LayoutComponent):
+def test_autofill_default_fields(
+    responsible_user: LayoutComponent, doc_edit_page: DocumentEditPage
+):
     user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_document_creation_tab_visible(DOC_TYPE_OUTGOING)
-    doc_edit_page.assert_default_fields_are_filled(user_information)
+    doc_edit_page.check_default_fields(user_information)
 
 
-def test_change_print_template(responsible_user: LayoutComponent):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+def test_change_print_template(doc_edit_page: DocumentEditPage):
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_field_is_filled(
         "Шаблон (для печати) *", "Первый автотестовый шаблон"
     )
@@ -119,9 +122,9 @@ def test_change_print_template(responsible_user: LayoutComponent):
 
 
 def test_search_nonexistent_print_template(
-    responsible_user: LayoutComponent,
+    doc_edit_page: DocumentEditPage,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_field_is_filled(
         "Шаблон (для печати) *", "Первый автотестовый шаблон"
     )
@@ -132,19 +135,17 @@ def test_search_nonexistent_print_template(
     doc_edit_page.assert_dropdown_list_without_options()
 
 
-def test_check_empty_print_template(responsible_user: LayoutComponent):
-    doc_edit_page = responsible_user.open_doc_edit_page(
-        DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE
-    )
+def test_check_empty_print_template(doc_edit_page: DocumentEditPage):
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE)
     doc_edit_page.assert_field_is_empty_by_name("Шаблон (для печати)")
     doc_edit_page.click_classifier("Шаблон (для печати)")
     doc_edit_page.assert_dropdown_list_without_options()
 
 
 def test_fill_content_editor_via_content_template(
-    responsible_user: LayoutComponent,
+    doc_edit_page: DocumentEditPage,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.assert_content_editor_is_empty()
     doc_edit_page.select_content_template("Первый шаблон для Исходящего документа")
     doc_edit_page.assert_content_editor_has_text(
@@ -157,8 +158,8 @@ def test_fill_content_editor_via_content_template(
     )
 
 
-def test_select_empty_content_template(responsible_user: LayoutComponent):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+def test_select_empty_content_template(doc_edit_page: DocumentEditPage):
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.select_content_template("Без шаблона")
     doc_edit_page.assert_content_editor_is_empty()
 
@@ -174,17 +175,17 @@ def test_select_empty_content_template(responsible_user: LayoutComponent):
         "Размер шрифта(при печати)",
     ],
 )
-def test_search_option_in_classifier(responsible_user: LayoutComponent, field_name):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+def test_search_option_in_classifier(doc_edit_page: DocumentEditPage, field_name):
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.enter_text_in_the_classifier(field_name, "тест значение")
     doc_edit_page.assert_dropdown_list_contain_text("тест значение")
     doc_edit_page.assert_dropdown_list_not_contain_text("негативная проверка")
 
 
 def test_fill_organization_classifier_via_group(
-    responsible_user: LayoutComponent,
+    doc_edit_page: DocumentEditPage,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.fill_classifier_group("Выберите группу", GROUP_FROM_PROFILE)
     doc_edit_page.assert_field_is_filled(
         "target_department_after_sign",
@@ -195,8 +196,8 @@ def test_fill_organization_classifier_via_group(
     doc_edit_page.assert_group_and_field_is_empty("target_department_after_sign")
 
 
-def test_fill_user_classifier_via_grop(responsible_user: LayoutComponent):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+def test_fill_user_classifier_via_grop(doc_edit_page: DocumentEditPage):
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.fill_classifier_group(
         "Добавить из группы", GROUP_MY_ORGANIZATION_USERS
     )
@@ -214,9 +215,9 @@ def test_fill_user_classifier_via_grop(responsible_user: LayoutComponent):
     [("signature", "position"), ("coordinator_name", "coordinator_pos")],
 )
 def test_autofill_position_classifier(
-    responsible_user: LayoutComponent, main_field, second_field
+    doc_edit_page: DocumentEditPage, main_field, second_field
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.fill_classifier_by_id(main_field, DEPARTMENT_USERS[0])
     doc_edit_page.assert_field_is_filled(
         second_field,
@@ -233,9 +234,9 @@ def test_autofill_position_classifier(
 
 
 def test_search_user_in_creation_document_fields(
-    responsible_user: LayoutComponent,
+    doc_edit_page: DocumentEditPage,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.clear_multivalues_field("От кого")
     doc_edit_page.assert_picker_contain_users("От кого", CROSS_DEPARTMENT_USERS)
     doc_edit_page.assert_picker_contain_users("Кому", CROSS_DEPARTMENT_USERS)
@@ -271,9 +272,9 @@ def test_search_user_in_creation_document_fields(
 
 
 def test_search_user_in_creation_document_medo_fields(
-    responsible_user: LayoutComponent,
+    doc_edit_page: DocumentEditPage,
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING_MEDO)
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING_MEDO)
     doc_edit_page.clear_multivalues_field("От кого")
     doc_edit_page.assert_picker_contain_users("От кого", USERS_WITHOUT_CURATORS)
     doc_edit_page.assert_picker_not_contain_users("От кого", DEPARTMENT_CURATORS)
@@ -305,41 +306,22 @@ def test_search_user_in_creation_document_medo_fields(
     )
 
 
-def test_create_document_with_all_fields(responsible_user: LayoutComponent):
-    user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
-    doc_view_page, fields_values = doc_edit_page.create_document(user_information)
+@pytest.mark.parametrize(
+    "save_action", ["click_upper_save_button", "click_bottom_save_button"]
+)
+def test_save_document_buttons(doc_edit_page: DocumentEditPage, save_action):
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE)
+    doc_edit_page.fill_short_description()
+    getattr(doc_edit_page, save_action)()
+    doc_edit_page.assert_document_tab_visible("Документ №")
     doc_edit_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
-    doc_view_page.assert_fields_have_values(fields_values)
-    doc_view_page.assert_system_fields_have_values(user_information)
-
-
-def test_create_document_with_only_required_fields(
-    responsible_user: LayoutComponent,
-):
-    user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
-    doc_view_page, fields_values = doc_edit_page.create_document(
-        user_information, only_required_fields=True
-    )
-    doc_edit_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
-    doc_view_page.assert_fields_have_values(fields_values)
-    doc_view_page.assert_system_fields_have_values(user_information)
 
 
 @pytest.mark.parametrize(
-    "save_action",
-    [
-        "click_upper_save_button",
-        "click_upper_edit_button",
-        "click_bottom_save_button",
-        "click_bottom_edit_button",
-    ],
+    "save_action", ["click_upper_edit_button", "click_bottom_edit_button"]
 )
-def test_create_document(responsible_user: LayoutComponent, save_action):
-    doc_edit_page = responsible_user.open_doc_edit_page(
-        DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE
-    )
+def test_edit_document_buttons(doc_edit_page: DocumentEditPage, save_action):
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_INTERNAL_NO_PRINT_TEMPLATE)
     doc_edit_page.fill_short_description()
     getattr(doc_edit_page, save_action)()
     doc_edit_page.assert_document_tab_visible("Редактирование документа №")
@@ -356,9 +338,9 @@ def test_create_document(responsible_user: LayoutComponent, save_action):
     ],
 )
 def test_save_document_without_filling_required_fields(
-    responsible_user: LayoutComponent, save_action
+    doc_edit_page: DocumentEditPage, save_action
 ):
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
+    doc_edit_page.open_doc_edit_page(DOC_TYPE_OUTGOING)
     doc_edit_page.clear_property("Срок исполнения *")
     doc_edit_page.clear_property("Дата документа *")
     doc_edit_page.clear_print_template()
@@ -388,14 +370,37 @@ def test_save_document_without_filling_required_fields(
     doc_edit_page.assert_snackbar_displayed(NOTIFICATION_FIELDS_NOT_FILLED)
 
 
-# НЕ ДОДЕЛАН. ЗАПУСТИТЬ ТЕСТ!!!!!!!!!!!!!!!!!!!! (Скорее всего изменить create_document)
-def test_edit_document(responsible_user: LayoutComponent):
+def test_create_document_with_all_fields(
+    responsible_user: LayoutComponent, doc_edit_page: DocumentEditPage
+):
     user_information = responsible_user.get_basic_user_information()
-    doc_edit_page = responsible_user.open_doc_edit_page(DOC_TYPE_OUTGOING)
-    doc_view_page, fields_values = doc_edit_page.create_document(user_information)
+    doc_view_page, fields_values = doc_edit_page.create_document(
+        DOC_TYPE_OUTGOING, user_information
+    )
+    doc_view_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
+    doc_view_page.assert_fields_have_values(fields_values)
+    doc_view_page.assert_system_fields_have_values(user_information)
+
+
+def test_create_document_with_only_required_fields(
+    responsible_user: LayoutComponent, doc_edit_page: DocumentEditPage
+):
+    user_information = responsible_user.get_basic_user_information()
+    doc_view_page, fields_values = doc_edit_page.create_document(
+        DOC_TYPE_OUTGOING,
+        user_information,
+        only_required_fields=True,
+    )
+    doc_view_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
+    doc_view_page.assert_fields_have_values(fields_values)
+    doc_view_page.assert_system_fields_have_values(user_information)
+
+
+# НЕ ДОДЕЛАН: сценарий редактирования требует отдельной доработки
+# (на странице редактирования другой набор кнопок сохранения).
+def test_edit_document(doc_edit_page: DocumentEditPage):
+    doc_view_page, fields_values = doc_edit_page.create_document(DOC_TYPE_OUTGOING)
     doc_view_page.assert_fields_have_values(fields_values)
     doc_view_page.click_edit_button()
     doc_edit_page.assert_document_tab_visible("Редактирование документа  № АвтоИсход")
     doc_edit_page.clear_editable_fields()
-    doc_view_page, fields_values = doc_edit_page.create_document(user_information)
-    doc_view_page.assert_fields_have_values(fields_values)

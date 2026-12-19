@@ -55,7 +55,6 @@ class DocumentEditPage(BasePage):
         self._bottom_save_button = self.page.get_by_role(
             "button", name="Сохранить + просмотр", exact=True
         )
-        self._error_snackbar = self.page.locator("#notistack-snackbar")
         self._short_description = self.page.locator("textarea[name='description']")
         self.clear_print_template_button = self.page.locator(
             "//label[text() = 'Шаблон (для печати)']//following::button[@title='Clear']"
@@ -311,7 +310,7 @@ class DocumentEditPage(BasePage):
         )
         expect(locator).to_be_visible()
 
-    def assert_default_fields_are_filled(self, user_information, return_values=False):
+    def check_default_fields(self, user_information, return_values=False):
         end_date = generate_date_offset_days(14)
         self.assert_field_has_value_by_label("Срок исполнения", end_date)
         # expect(self._end_date_field).to_have_value(end_date)
@@ -342,9 +341,6 @@ class DocumentEditPage(BasePage):
                 "Год": current_year,
             }
 
-    def assert_snackbar_displayed(self, notification_text):
-        expect(self._error_snackbar).to_have_text(notification_text)
-
     def assert_required_field_error_displayed(self, error_text):
         locator = self.page.locator("p.MuiFormHelperText-root", has_text=error_text)
         expect(locator).to_be_visible()
@@ -374,27 +370,25 @@ class DocumentEditPage(BasePage):
             timeout=timeout
         )
 
-    def create_document(self, user_information, only_required_fields=False):
-        if only_required_fields:
-            filled_fields = {
-                **self.assert_default_fields_are_filled(
-                    user_information, return_values=True
-                ),
-                **self.fill_empty_fields(only_required_fields=True),
-            }
-            self.click_bottom_save_button()
-            self.assert_document_tab_visible("Документ №")
-            return DocumentViewPage(self.page), filled_fields
-        else:
-            filled_fields = {
-                **self.assert_default_fields_are_filled(
-                    user_information, return_values=True
-                ),
-                **self.fill_empty_fields(),
-            }
-            self.click_upper_save_button()
-            self.assert_document_tab_visible("Документ №")
-            return DocumentViewPage(self.page), filled_fields
+    def open_doc_edit_page(self, doc_type):
+        self.header.click_quick_doc_create_button()
+        self.header.click_doc_type_select_field()
+        self.header.select_doc_type(doc_type)
+        with self.page.expect_response(
+            lambda res: "/template" in res.url and res.status == 200
+        ) as response_info:
+            self.header.click_create_doc_button()
+        self.template_data = response_info.value.json()
+        return self
+
+    def create_document(self, doc_type, only_required_fields=False):
+        self.open_doc_edit_page(doc_type)
+        filled_fields = self.fill_empty_fields(
+            only_required_fields=only_required_fields
+        )
+        self.click_bottom_save_button()
+        self.assert_document_tab_visible("Документ №")
+        return DocumentViewPage(self.page), filled_fields
 
     def clear_editable_fields(self):
         template_data = getattr(self, "template_data", None)

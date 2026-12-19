@@ -130,6 +130,9 @@ class LayoutComponent:
     def click_quick_doc_create_button(self):
         self._quick_doc_create_button.click()
 
+    def click_create_doc_button(self):
+        self._create_doc_button.click()
+
     def click_cancel_doc_create_button(self):
         self._cancel_doc_create_window_button.click()
 
@@ -153,29 +156,6 @@ class LayoutComponent:
 
     def select_doc_type(self, doc_option: str):
         self.click_doc_option(doc_option)
-
-    def open_doc_edit_page(self, doc_type: str):
-        from pages.document_edit_page import DocumentEditPage
-
-        self._quick_doc_create_button.click()
-        self.click_doc_type_select_field()
-        self.select_doc_type(doc_type)
-        with self.page.expect_response(
-            lambda res: "/template" in res.url and res.status == 200
-        ) as response_info:
-            self._create_doc_button.click()
-        doc_edit_page = DocumentEditPage(self.page)
-        doc_edit_page.template_data = response_info.value.json()
-        return doc_edit_page
-
-    # def create_and_open_document(
-    #     self, doc_type: str = "Исходящий (Автотест)", user_info: str = None
-    # ):
-    #     """Хелпер-фасад: открывает страницу создания и сразу создает документ."""
-    #     if not user_info:
-    #         user_info = self.get_basic_user_information()
-    #     doc_edit_page = self.open_doc_create_page(doc_type)
-    #     return doc_edit_page.create_document(user_info)
 
     # Проверки (Assertions)
     def assert_profile_button_visible(self):

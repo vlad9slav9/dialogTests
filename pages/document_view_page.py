@@ -73,6 +73,7 @@ class DocumentViewPage(BasePage):
                 self.assert_field_has_value(field_name, expected_value)
 
     def assert_system_fields_have_values(self, user_information):
+
         current_date = generate_date_offset_days()
         self.assert_field_has_value("Дата создания в системе", current_date)
 

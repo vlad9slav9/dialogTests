@@ -12,6 +12,7 @@ class BasePage:
 
         self._dropdown_list_without_options = self.page.get_by_text("No options")
         self._loading_indicator = self.page.get_by_text("Загрузка...")
+        self._error_snackbar = self.page.locator("#notistack-snackbar")
 
     def get_field_container(self, field_name: str):
         pattern = re.compile(rf"^{re.escape(field_name)}[\s\*]*$")
@@ -87,6 +88,9 @@ class BasePage:
         options_locator = self.page.locator("role=option")
         expect(options_locator).to_have_count(0)
         expect(self._dropdown_list_without_options).to_be_visible()
+
+    def assert_snackbar_displayed(self, notification_text):
+        expect(self._error_snackbar).to_have_text(notification_text)
 
     def is_field_empty(self, field_id: str, field_type: str) -> bool:
         container = self.page.locator(f"#{field_id}")

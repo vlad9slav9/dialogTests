@@ -62,6 +62,9 @@ def responsible_user(login_page):
     yield responsible_user
 
 
-# @pytest.fixture(scope="function")
-# def view(page):
-#     return DocumentViewPage(page)
+@pytest.fixture(scope="function")
+def doc_edit_page(responsible_user):
+    """Страница создания/редактирования документа (после авторизации)."""
+    from pages.document_edit_page import DocumentEditPage
+
+    return DocumentEditPage(responsible_user.page)
