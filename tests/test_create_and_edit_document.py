@@ -8,6 +8,7 @@ from data.constants import (
     GROUP_FROM_PROFILE,
     GROUP_MY_ORGANIZATION_USERS,
     NOTIFICATION_DOCUMENT_CREATED,
+    NOTIFICATION_DOCUMENT_SAVED,
     NOTIFICATION_FIELDS_NOT_FILLED,
 )
 from data.users import (
@@ -374,9 +375,7 @@ def test_create_document_with_all_fields(
     responsible_user: LayoutComponent, doc_edit_page: DocumentEditPage
 ):
     user_information = responsible_user.get_basic_user_information()
-    doc_view_page, fields_values = doc_edit_page.create_document(
-        DOC_TYPE_OUTGOING, user_information
-    )
+    doc_view_page, fields_values = doc_edit_page.create_document(DOC_TYPE_OUTGOING)
     doc_view_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
     doc_view_page.assert_fields_have_values(fields_values)
     doc_view_page.assert_system_fields_have_values(user_information)
@@ -388,7 +387,6 @@ def test_create_document_with_only_required_fields(
     user_information = responsible_user.get_basic_user_information()
     doc_view_page, fields_values = doc_edit_page.create_document(
         DOC_TYPE_OUTGOING,
-        user_information,
         only_required_fields=True,
     )
     doc_view_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
@@ -396,11 +394,19 @@ def test_create_document_with_only_required_fields(
     doc_view_page.assert_system_fields_have_values(user_information)
 
 
-# НЕ ДОДЕЛАН: сценарий редактирования требует отдельной доработки
-# (на странице редактирования другой набор кнопок сохранения).
-def test_edit_document(doc_edit_page: DocumentEditPage):
+# НЕ ДОДЕЛАН: некорректно работает с чекбоксами (мб выключать при редактировании и проверять выключенные???)
+def test_edit_document(
+    responsible_user: LayoutComponent, doc_edit_page: DocumentEditPage
+):
+    user_information = responsible_user.get_basic_user_information()
     doc_view_page, fields_values = doc_edit_page.create_document(DOC_TYPE_OUTGOING)
+    doc_view_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_CREATED)
     doc_view_page.assert_fields_have_values(fields_values)
+    doc_view_page.assert_system_fields_have_values(user_information)
     doc_view_page.click_edit_button()
     doc_edit_page.assert_document_tab_visible("Редактирование документа  № АвтоИсход")
     doc_edit_page.clear_editable_fields()
+    edited_fields_values = doc_edit_page.fill_empty_fields()
+    doc_edit_page.click_bottom_save_button()
+    doc_view_page.assert_snackbar_displayed(NOTIFICATION_DOCUMENT_SAVED)
+    doc_view_page.assert_fields_have_values(edited_fields_values)

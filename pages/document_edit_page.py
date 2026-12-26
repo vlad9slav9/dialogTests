@@ -54,7 +54,8 @@ class DocumentEditPage(BasePage):
         )
         self._bottom_save_button = self.page.get_by_role(
             "button", name="Сохранить + просмотр", exact=True
-        )
+        ).filter(has_text="Сохранить + просмотр")
+
         self._short_description = self.page.locator("textarea[name='description']")
         self.clear_print_template_button = self.page.locator(
             "//label[text() = 'Шаблон (для печати)']//following::button[@title='Clear']"
@@ -502,34 +503,34 @@ class DocumentEditPage(BasePage):
         target = container.locator("input:not([type='hidden']), textarea:visible").first
         expect(target).to_have_value(str(expected_value))
 
-    # --- Работа с полями по id ---
-    def _get_field_container_by_id(self, field_id: str):
-        """Вернуть контейнер поля по его id."""
-        return self.page.locator(f"#{field_id}")
+    # # --- Работа с полями по id ---
+    # def _get_field_container_by_id(self, field_id: str):
+    #     """Вернуть контейнер поля по его id."""
+    #     return self.page.locator(f"#{field_id}")
 
-    def _resolve_field_container(self, field_name: str):
-        """Найти контейнер по названию (label), иначе — по id."""
-        by_label = self.get_field_container(field_name)
-        if by_label.count() > 0:
-            return by_label
-        return self._get_field_container_by_id(field_name)
+    # def _resolve_field_container(self, field_name: str):
+    #     """Найти контейнер по названию (label), иначе — по id."""
+    #     by_label = self.get_field_container(field_name)
+    #     if by_label.count() > 0:
+    #         return by_label
+    #     return self._get_field_container_by_id(field_name)
 
-    def fill_classifier_by_id(self, field_id: str, value: str):
-        """Заполнить классификатор по id, выбрав значение ``value``."""
-        container = self._get_field_container_by_id(field_id)
-        input_locator = container.locator("input:not([type='hidden'])").first
-        input_locator.click(force=True)
-        input_locator.press_sequentially(value[:3])
-        return self.select_option(value)
+    # def fill_classifier_by_id(self, field_id: str, value: str):
+    #     """Заполнить классификатор по id, выбрав значение ``value``."""
+    #     container = self._get_field_container_by_id(field_id)
+    #     input_locator = container.locator("input:not([type='hidden'])").first
+    #     input_locator.click(force=True)
+    #     input_locator.press_sequentially(value[:3])
+    #     return self.select_option(value)
 
-    def assert_field_is_empty_by_id(self, field_id: str):
-        """Проверить, что поле с заданным id пустое."""
-        container = self._get_field_container_by_id(field_id)
-        if container.locator(".MuiChip-root, .MuiAutocomplete-tag").count() > 0:
-            raise AssertionError(f"Поле #{field_id} содержит выбранные значения")
-        input_elem = container.locator("input:not([type='hidden']), textarea").first
-        if input_elem.count() > 0:
-            assert input_elem.input_value().strip() == "", f"Поле #{field_id} не пустое"
+    # def assert_field_is_empty_by_id(self, field_id: str):
+    #     """Проверить, что поле с заданным id пустое."""
+    #     container = self._get_field_container_by_id(field_id)
+    #     if container.locator(".MuiChip-root, .MuiAutocomplete-tag").count() > 0:
+    #         raise AssertionError(f"Поле #{field_id} содержит выбранные значения")
+    #     input_elem = container.locator("input:not([type='hidden']), textarea").first
+    #     if input_elem.count() > 0:
+    #         assert input_elem.input_value().strip() == "", f"Поле #{field_id} не пустое"
 
     def assert_group_and_field_is_empty(self, field_id: str):
         """Проверить, что группа и поле с заданным id пустые."""

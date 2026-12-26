@@ -14,4 +14,5 @@ GROUP_MY_ORGANIZATION_USERS = "Пользователи моей организ�
 
 # --- Уведомления и сообщения ---
 NOTIFICATION_DOCUMENT_CREATED = "Документ создан"
+NOTIFICATION_DOCUMENT_SAVED = "Документ сохранен"
 NOTIFICATION_FIELDS_NOT_FILLED = "Не все поля заполнены корректно."
